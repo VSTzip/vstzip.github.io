@@ -685,6 +685,7 @@
           <div class="tabs" role="tablist" aria-label="장비 카테고리">
             <button class="tab is-active" role="tab" aria-selected="true" data-filter="all">📦 전체</button>
             <button class="tab" role="tab" aria-selected="false" data-filter="headphone">🎧 헤드폰</button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="hpw">🎧 무선 헤드폰</button>
             <button class="tab" role="tab" aria-selected="false" data-filter="tw">🎧 무선 이어폰</button>
             <button class="tab" role="tab" aria-selected="false" data-filter="twd">🎧 유선 이어폰</button>
             <button class="tab" role="tab" aria-selected="false" data-filter="speaker">🔊 스피커</button>
@@ -726,13 +727,25 @@
         </div>
 
         <div class="gear-status">
-          <strong id="gear-count" aria-live="polite">총 254개 장비</strong>
+          <strong id="gear-count" aria-live="polite">총 255개 장비</strong>
           <span class="gear-status-note">가격은 2026. 11. 20. 쿠팡 판매가 기준 · 수시 변동</span>
           <button type="button" class="gear-reset" data-reset hidden>필터 초기화 ↩</button>
         </div>
       </div>
 
       <div class="gear-grid" id="gear-grid">
+
+        <!-- 🎧 무선 헤드폰 -->
+        <article class="gear-card is-pin" data-category="hpw" data-tier="entry" data-price="109000" data-band="e1" data-pin="1">
+          <figure class="gear-thumb">
+            <img src="assets/products/742-젠하이저-엑센텀-acaebt.jpg" alt="젠하이저 엑센텀 (Sennheiser) 제품 사진" width="400" height="400" loading="lazy" decoding="async" />
+          </figure>
+          <div class="gear-head"><span class="cat">🎧 무선 헤드폰</span><span class="tier tier-budget">가성비 입문</span></div>
+          <h3>젠하이저 엑센텀 ANC ACAEBT <span class="maker">(Sennheiser)</span></h3>
+          <p class="gear-price">109,000원</p>
+          <p class="gear-desc">정가 249,000원에서 56% 내린 브랜드 직매입. 액티브 노이즈캔슬링에 50시간 배터리, 222g 경량, aptX HD까지. 작업실 밖에서 쓰는 무선 헤드폰으로 부담이 없습니다. 블랙·화이트·블루.</p>
+          <a class="btn btn-primary" href="https://link.coupang.com/a/jaXcXQsFkO" target="_blank" rel="noopener noreferrer">쿠팡에서 보기 →</a>
+        </article>
 
         <article class="gear-card" data-category="headphone" data-tier="entry" data-price="128000" data-band="e1">
           <figure class="gear-thumb">

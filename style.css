@@ -335,6 +335,8 @@ section[id]{scroll-margin-top:84px}
 }
 .gear-card:hover{transform:translateY(-3px);border-color:rgba(217,119,6,.42);box-shadow:0 14px 30px rgba(24,24,27,.09)}
 .gear-card.is-hidden{display:none}
+.gear-card.is-pin{border-color:rgba(217,119,6,.5);box-shadow:0 8px 24px rgba(217,119,6,.12)}
+.gear-card.is-pin:hover{border-color:rgba(217,119,6,.7)}
 
 /* 제품 썸네일 (카드 상단 4:3 이미지 영역) */
 .gear-thumb,.plugin-thumb{

@@ -68,8 +68,12 @@
     });
 
     // 보이는 카드만 가격 오름차순으로 정렬(같은 가격이면 원래 순서 유지).
+    // data-pin 카드(직접 띄우는 추천 상품)는 가격과 무관하게 항상 맨 앞에 둔다.
     // style.order가 아니라 DOM 순서를 바꿔 화면 순서와 낭독 순서를 맞춘다.
     visible.sort(function (a, b) {
+      var pinA = a.hasAttribute('data-pin') ? 0 : 1;
+      var pinB = b.hasAttribute('data-pin') ? 0 : 1;
+      if (pinA !== pinB) return pinA - pinB;
       var d = priceOf(a) - priceOf(b);
       return d !== 0 ? d : cards.indexOf(a) - cards.indexOf(b);
     });
@@ -144,7 +148,7 @@
   });
 
   // 카테고리 목록은 index.html 카드의 data-category에서 그대로 읽는다
-  // (headphone·tw·twd·speaker·mic·keys·piano·interface·headamp·dac·pc·desk).
+  // (headphone·hpw·tw·twd·speaker·mic·keys·piano·interface·headamp·dac·pc·desk).
   // 탭에 카드가 하나도 없는 카테고리만 숨긴다.
   var counts = {};
   cards.forEach(function (c) {
