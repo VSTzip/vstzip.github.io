@@ -23,7 +23,10 @@
     p3: { tier: 'pro', min: 2000000, max: Infinity }
   };
 
-  var state = { category: 'all', tier: 'all', band: 'all' };
+  // 첫 화면 기본 카테고리: 스피커. 전체 목록은 📦 전체 탭에서.
+  var DEFAULT_CATEGORY = 'speaker';
+
+  var state = { category: DEFAULT_CATEGORY, tier: 'all', band: 'all' };
 
   function priceOf(card) {
     return parseInt(card.getAttribute('data-price'), 10) || 0;
@@ -83,8 +86,27 @@
     if (emptyEl) emptyEl.hidden = visible.length !== 0;
     grid.classList.toggle('is-empty', visible.length === 0);
 
-    var dirty = state.category !== 'all' || state.tier !== 'all' || state.band !== 'all';
+    var dirty = state.category !== DEFAULT_CATEGORY || state.tier !== 'all' || state.band !== 'all';
     resetBtns.forEach(function (btn) { btn.hidden = !dirty; });
+  }
+
+  function activateTab(filter) {
+    var target = tabs.filter(function (t) { return t.getAttribute('data-filter') === filter; })[0];
+    if (!target) return;
+    tabs.forEach(function (t) {
+      var on = t === target;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    // 좁은 화면에서 탭 줄이 가로로 넘칠 때, 지금 선택된 탭이 보이게 맞춘다.
+    // (페이지 자체는 스크롤하지 않고 탭 줄만 옆으로 민다.)
+    var wrap = target.parentNode;
+    if (wrap && wrap.scrollWidth > wrap.clientWidth + 1) {
+      var tRect = target.getBoundingClientRect();
+      var wRect = wrap.getBoundingClientRect();
+      if (tRect.left < wRect.left) wrap.scrollLeft -= (wRect.left - tRect.left) + 12;
+      else if (tRect.right > wRect.right) wrap.scrollLeft += (tRect.right - wRect.right) + 12;
+    }
   }
 
   tabs.forEach(function (tab) {
@@ -131,15 +153,10 @@
 
   resetBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      state = { category: 'all', tier: 'all', band: 'all' };
-      var firstTab = tabs.filter(function (t) { return t.getAttribute('data-filter') === 'all'; })[0];
-      if (firstTab) {
-        tabs.forEach(function (t) {
-          var on = t === firstTab;
-          t.classList.toggle('is-active', on);
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-      }
+      // 툴바의 '필터 초기화'는 첫 화면 상태(스피커)로, 빈 화면의 '전체 장비 보기'는 전체 목록으로.
+      var targetCategory = btn.classList.contains('gear-empty-reset') ? 'all' : DEFAULT_CATEGORY;
+      state = { category: targetCategory, tier: 'all', band: 'all' };
+      activateTab(targetCategory);
       var allTier = tierBtns.filter(function (b) { return b.getAttribute('data-tier') === 'all'; })[0];
       if (allTier) setPressed(tierBtns, allTier);
       syncChips();
@@ -160,6 +177,10 @@
     if (f !== 'all' && !counts[f]) t.classList.add('is-hidden');
   });
 
+  // 기본 탭에 카드가 하나도 없으면(향후 목록이 비면) 전체로 열어 빈 화면을 피한다.
+  if (!counts[state.category]) state.category = 'all';
+
   syncChips();
+  activateTab(state.category);
   render();
 })();

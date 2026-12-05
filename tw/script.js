@@ -10,7 +10,10 @@
 
   if (!grid || !cards.length) return;
 
-  var state = { category: 'all', tier: 'all' };
+  // First screen opens on Speakers. The full list stays on the All tab.
+  var DEFAULT_CATEGORY = 'speaker';
+
+  var state = { category: DEFAULT_CATEGORY, tier: 'all' };
 
   function priceOf(card) {
     return parseInt(card.getAttribute('data-price'), 10) || 0;
@@ -46,8 +49,27 @@
     if (emptyEl) emptyEl.hidden = visible.length !== 0;
     grid.classList.toggle('is-empty', visible.length === 0);
 
-    var dirty = state.category !== 'all' || state.tier !== 'all';
+    var dirty = state.category !== DEFAULT_CATEGORY || state.tier !== 'all';
     resetBtns.forEach(function (btn) { btn.hidden = !dirty; });
+  }
+
+  function activateTab(filter) {
+    var target = tabs.filter(function (t) { return t.getAttribute('data-filter') === filter; })[0];
+    if (!target) return;
+    tabs.forEach(function (t) {
+      var on = t === target;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    // On narrow screens the tab strip scrolls sideways: keep the active tab in view
+    // (scrolls only the strip, never the page).
+    var wrap = target.parentNode;
+    if (wrap && wrap.scrollWidth > wrap.clientWidth + 1) {
+      var tRect = target.getBoundingClientRect();
+      var wRect = wrap.getBoundingClientRect();
+      if (tRect.left < wRect.left) wrap.scrollLeft -= (wRect.left - tRect.left) + 12;
+      else if (tRect.right > wRect.right) wrap.scrollLeft += (tRect.right - wRect.right) + 12;
+    }
   }
 
   tierBtns.forEach(function (btn) {
@@ -72,15 +94,11 @@
 
   resetBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      state = { category: 'all', tier: 'all' };
-      var firstTab = tabs.filter(function (t) { return t.getAttribute('data-filter') === 'all'; })[0];
-      if (firstTab) {
-        tabs.forEach(function (t) {
-          var on = t === firstTab;
-          t.classList.toggle('is-active', on);
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-      }
+      // 'Reset filters' goes back to the first-screen state (Speakers);
+      // the empty-state 'Show all gear' button clears everything.
+      var targetCategory = btn.classList.contains('gear-empty-reset') ? 'all' : DEFAULT_CATEGORY;
+      state = { category: targetCategory, tier: 'all' };
+      activateTab(targetCategory);
       var allTier = tierBtns.filter(function (b) { return b.getAttribute('data-tier') === 'all'; })[0];
       if (allTier) setPressed(tierBtns, allTier);
       render();
@@ -98,5 +116,9 @@
     if (f !== 'all' && !counts[f]) t.classList.add('is-hidden');
   });
 
+  // If the default tab has no cards at all, fall back to the full list instead of an empty grid.
+  if (!counts[state.category]) state.category = 'all';
+
+  activateTab(state.category);
   render();
 })();
